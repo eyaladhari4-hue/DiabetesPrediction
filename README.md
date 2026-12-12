@@ -2,7 +2,7 @@
 
 Mini-projet **Data Mining — 3 DNI — 2026**
 
-> **Groupe :** Nom Prénom · Nom Prénom · Nom Prénom — Classe : 3 DNI
+> **Groupe :** Aya Ladhari · Nadine Majdoub · Manar Majdi — Classe : 3 DNI2
 > **Sujet :** Dépistage du diabète par classification supervisée et clustering K-Means, avec application web de prédiction
 
 ![Interface de prédiction](docs/capture_prediction.png)
