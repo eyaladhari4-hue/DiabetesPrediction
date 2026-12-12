@@ -14,17 +14,15 @@ Mini-projet **Data Mining — 3 DNI — 2026**
 À partir du jeu de données **Pima Indians Diabetes** (768 patientes, 8 mesures cliniques), le projet :
 
 1. **nettoie et prépare les données** : les zéros physiologiquement impossibles (glycémie, pression, IMC, insuline, pli cutané) sont traités comme des valeurs manquantes ;
-2. **compare 6 algorithmes de classification** (Régression logistique, KNN, Arbre de décision, Naïve Bayes, Random Forest, SVM) par validation croisée stratifiée à 10 plis ;
-3. **optimise** les meilleurs modèles par `GridSearchCV` et **ajuste le seuil de décision** pour favoriser le dépistage (rappel élevé) ;
-4. **explique** le modèle : importance des variables par permutation, et règles « SI … ALORS … » extraites d'un arbre de décision ;
-5. **segmente les patientes avec K-Means** (non supervisé) en 3 profils de risque, visualisés par ACP ;
-6. **déploie** le pipeline final dans une **application web Flask** qui donne la probabilité de diabète, le profil K-Means de la patiente et la position de chacune de ses mesures.
+2. **optimise** les meilleurs modèles par `GridSearchCV` et **ajuste le seuil de décision** pour favoriser le dépistage (rappel élevé) ;
+3. **explique** le modèle : importance des variables par permutation, et règles « SI … ALORS … » extraites d'un arbre de décision ;
+4. **segmente les patientes avec K-Means** (non supervisé) en 3 profils de risque, visualisés par ACP ;
+5. **déploie** le pipeline final dans une **application web Flask** qui donne la probabilité de diabète, le profil K-Means de la patiente et la position de chacune de ses mesures.
 
 ### Algorithmes de Data Mining utilisés
 
 | Tâche | Algorithme(s) | Rôle dans le projet |
 |---|---|---|
-| Classification | Régression logistique, KNN, Arbre de décision, Naïve Bayes, Random Forest, SVM (RBF) | Prédire diabétique / non diabétique ; le meilleur en AUC est déployé |
 | Extraction de règles | Arbre de décision (profondeur 3) | Règles lisibles par un médecin |
 | Clustering | K-Means (k choisi par coude + silhouette) | Profils de patientes |
 | Réduction de dimension | ACP | Visualisation 2D des clusters |
@@ -47,20 +45,6 @@ Mini-projet **Data Mining — 3 DNI — 2026**
 
 La glycémie est de loin la variable la plus déterminante, suivie de l'IMC, du nombre de grossesses et de l'âge.
 
-### Améliorations par rapport au TP de traitement initial
-
-| TP initial | Version améliorée |
-|---|---|
-| `isna()` = 0, donc « pas de valeurs manquantes » | Les zéros impossibles sont remplacés par `NaN` puis imputés par la médiane |
-| Scaler calculé mais modèles entraînés sur les données **non** standardisées (`ConvergenceWarning`) | `Pipeline` imputation → standardisation → modèle, sans fuite de données |
-| 4 cellules IQR copiées-collées | Une fonction `iqr_outliers()` appliquée à toutes les variables |
-| Une seule séparation train/test, accuracy seule | Validation croisée 10 plis, accuracy, rappel, F1, AUC ROC |
-| 3 modèles avec paramètres par défaut | 6 modèles, `class_weight="balanced"`, `GridSearchCV` |
-| Seuil 0,5 implicite | Seuil optimisé pour le dépistage |
-| `model.pkl` sans le scaler (inutilisable seul) | Pipeline complet sauvegardé (`model.joblib`) + métadonnées |
-| Pas d'analyse non supervisée | Clustering K-Means + ACP |
-
----
 
 ## 2. Structure du dépôt
 
