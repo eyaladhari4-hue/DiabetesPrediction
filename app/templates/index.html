@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GlucoRisk · Prédiction du risque de diabète</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◐</span>
+      <div>
+        <h1>GlucoRisk</h1>
+        <p>Mini-projet Data Mining · dépistage du diabète (Pima Indians)</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="predict" role="tab">Prédiction</button>
+      <button class="tab" data-tab="model" role="tab">Le modèle</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ======================= Onglet prédiction ======================= -->
+    <section id="tab-predict" class="tab-panel active">
+      <div class="grid">
+        <form id="patient-form" class="card" novalidate>
+          <div class="card-head">
+            <h2>Données de la patiente</h2>
+            <div class="examples">
+              <span>Exemples :</span>
+              <button type="button" class="chip" data-example="low">Risque faible</button>
+              <button type="button" class="chip" data-example="high">Risque élevé</button>
+              <button type="button" class="chip" data-example="partial">Mesures incomplètes</button>
+            </div>
+          </div>
+
+          <div class="fields">
+            {% for name, f in fields.items() %}
+            <label class="field">
+              <span class="field-label">
+                {{ f.label }}
+                {% if f.optional %}<em class="optional">optionnel</em>{% endif %}
+              </span>
+              <span class="input-wrap">
+                <input type="number" name="{{ name }}" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}"
+                       placeholder="{{ f.min }} – {{ f.max }}" {% if not f.optional %}required{% endif %}>
+                {% if f.unit %}<span class="unit">{{ f.unit }}</span>{% endif %}
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+          <p class="hint">Champs optionnels laissés vides ou à 0 : la valeur est considérée comme non mesurée et remplacée par la médiane (comme dans le pipeline d'entraînement).</p>
+
+          <div id="form-errors" class="errors" hidden></div>
+          <div class="actions">
+            <button type="reset" class="btn ghost">Effacer</button>
+            <button type="submit" class="btn primary">Analyser le risque</button>
+          </div>
+        </form>
+
+        <aside id="result" class="card result empty">
+          <div class="placeholder">
+            <div class="placeholder-ring"></div>
+            <p>Saisissez les mesures ou choisissez un exemple pour lancer la prédiction.</p>
+          </div>
+
+          <div class="result-body" hidden>
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 200 120" class="gauge" aria-hidden="true">
+                <path d="M20 100 A80 80 0 0 1 180 100" class="gauge-track"/>
+                <path d="M20 100 A80 80 0 0 1 180 100" class="gauge-fill" id="gauge-fill"/>
+                <line id="gauge-threshold" x1="0" y1="0" x2="0" y2="0" class="gauge-thr"/>
+              </svg>
+              <div class="gauge-value">
+                <strong id="proba">–</strong>
+                <span>probabilité de diabète</span>
+              </div>
+            </div>
+            <div id="verdict" class="verdict"></div>
+            <p class="thr-note">Seuil de décision : <b id="thr"></b> (choisi pour favoriser le dépistage)</p>
+
+            <div class="block">
+              <h3>Profil K-Means</h3>
+              <div class="cluster">
+                <strong id="cluster-name"></strong>
+                <p id="cluster-desc"></p>
+                <p class="cluster-rate">Taux de diabète observé dans ce groupe : <b id="cluster-rate"></b></p>
+              </div>
+            </div>
+
+            <div class="block">
+              <h3>Position des mesures</h3>
+              <p class="legend"><span class="dot ok"></span>médiane non diabétiques <span class="dot bad"></span>médiane diabétiques</p>
+              <ul id="factors" class="factors"></ul>
+              <p id="imputed" class="imputed" hidden></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================= Onglet modèle ======================= -->
+    <section id="tab-model" class="tab-panel">
+      <div class="grid model-grid">
+        <div class="card">
+          <h2>Modèle déployé</h2>
+          <p class="model-name">{{ meta.model_name }}</p>
+          <p class="muted">Pipeline : imputation (médiane) → standardisation → {{ meta.model_name }}.
+            Hyperparamètres (GridSearchCV) :
+            {% for k, v in meta.best_params.items() %}<code>{{ k }}={{ v }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+          <div class="kpis">
+            <div class="kpi"><span>AUC ROC</span><strong>{{ "%.2f"|format(meta.test_metrics.auc) }}</strong></div>
+            <div class="kpi"><span>Rappel</span><strong>{{ "%.0f"|format(meta.test_metrics.rappel * 100) }} %</strong></div>
+            <div class="kpi"><span>Accuracy</span><strong>{{ "%.0f"|format(meta.test_metrics.accuracy * 100) }} %</strong></div>
+            <div class="kpi"><span>F1</span><strong>{{ "%.2f"|format(meta.test_metrics.f1) }}</strong></div>
+          </div>
+          <p class="muted small">Scores mesurés sur le jeu de test (20 %, jamais vu pendant l'entraînement), {{ meta.n_samples }} patientes au total.</p>
+        </div>
+
+        <div class="card">
+          <h2>Importance des variables</h2>
+          <p class="muted small">Baisse d'AUC quand la variable est mélangée aléatoirement (importance par permutation).</p>
+          <ul class="bars" id="importance-bars"></ul>
+        </div>
+
+        <div class="card wide">
+          <h2>Comparaison des algorithmes</h2>
+          <p class="muted small">AUC ROC moyenne en validation croisée stratifiée (10 plis) sur le jeu d'entraînement.</p>
+          <ul class="bars" id="cv-bars"></ul>
+        </div>
+
+        <div class="card wide">
+          <h2>Profils K-Means</h2>
+          <div class="clusters-list">
+            {% for id, c in meta.clusters.items() %}
+            <div class="cluster-card">
+              <strong>{{ c.name }}</strong>
+              <p>{{ c.description }}</p>
+              <p class="muted small">{{ c.size }} patientes · {{ "%.0f"|format(c.diabetes_rate * 100) }} % diabétiques</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Outil pédagogique réalisé dans le cadre du module Data Mining (3 DNI). Il ne remplace pas un avis médical.
+  </footer>
+
+  <script>window.META = {{ meta|tojson }};</script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Le modèle sauvegardé (models/*.joblib) a été entraîné avec scikit-learn 1.9.1.
+# Si vous changez de version, ré-exécutez le notebook pour régénérer les modèles.
+scikit-learn==1.9.1
+pandas>=2.2
+numpy>=2.0
+joblib>=1.4
+flask>=3.0
+matplotlib>=3.8
+seaborn>=0.13
+jupyter

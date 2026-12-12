@@ -1,0 +1,116 @@
+{
+  "model_name": "SVM (RBF)",
+  "best_params": {
+    "C": 1,
+    "gamma": 0.01
+  },
+  "threshold": 0.29,
+  "features": [
+    "pregs",
+    "plas",
+    "pres",
+    "skin",
+    "test",
+    "BMI",
+    "pedi",
+    "Age"
+  ],
+  "test_metrics": {
+    "accuracy": 0.714,
+    "rappel": 0.778,
+    "f1": 0.656,
+    "auc": 0.805
+  },
+  "cv_comparison": {
+    "SVM (RBF)": {
+      "accuracy": 0.77,
+      "rappel": 0.624,
+      "f1": 0.653,
+      "auc": 0.847
+    },
+    "Régression logistique": {
+      "accuracy": 0.769,
+      "rappel": 0.723,
+      "f1": 0.687,
+      "auc": 0.845
+    },
+    "KNN": {
+      "accuracy": 0.765,
+      "rappel": 0.572,
+      "f1": 0.628,
+      "auc": 0.836
+    },
+    "Random Forest": {
+      "accuracy": 0.773,
+      "rappel": 0.718,
+      "f1": 0.689,
+      "auc": 0.836
+    },
+    "Naïve Bayes": {
+      "accuracy": 0.759,
+      "rappel": 0.6,
+      "f1": 0.632,
+      "auc": 0.826
+    },
+    "Arbre de décision": {
+      "accuracy": 0.715,
+      "rappel": 0.776,
+      "f1": 0.653,
+      "auc": 0.771
+    }
+  },
+  "feature_importance": {
+    "plas": 0.1538,
+    "BMI": 0.0267,
+    "pregs": 0.0177,
+    "Age": 0.0091,
+    "pedi": 0.0073,
+    "skin": 0.0015,
+    "test": -0.0028,
+    "pres": -0.0032
+  },
+  "medians_by_class": {
+    "non_diabetique": {
+      "pregs": 2.0,
+      "plas": 107.0,
+      "pres": 70.0,
+      "skin": 27.0,
+      "test": 102.5,
+      "BMI": 30.1,
+      "pedi": 0.336,
+      "Age": 27.0
+    },
+    "diabetique": {
+      "pregs": 4.0,
+      "plas": 140.0,
+      "pres": 75.0,
+      "skin": 32.0,
+      "test": 169.5,
+      "BMI": 34.3,
+      "pedi": 0.447,
+      "Age": 36.0
+    }
+  },
+  "clusters": {
+    "0": {
+      "name": "A · Jeunes, glycémie et IMC normaux",
+      "description": "Patientes jeunes avec une glycémie et un IMC proches de la normale : groupe le moins touché par le diabète.",
+      "size": 344,
+      "diabetes_rate": 0.137
+    },
+    "1": {
+      "name": "B · Plus âgées, grossesses multiples",
+      "description": "Patientes plus âgées avec de nombreuses grossesses et une glycémie élevée : le risque est surtout lié à l'âge.",
+      "size": 250,
+      "diabetes_rate": 0.52
+    },
+    "2": {
+      "name": "C · Jeunes avec IMC élevé",
+      "description": "Patientes jeunes mais en obésité (IMC élevé, pli cutané épais) avec une glycémie élevée : le risque est surtout lié au poids.",
+      "size": 173,
+      "diabetes_rate": 0.52
+    }
+  },
+  "n_samples": 767,
+  "sklearn_version": "1.9.1"
+}
